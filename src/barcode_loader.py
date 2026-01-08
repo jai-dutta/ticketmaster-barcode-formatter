@@ -1,5 +1,4 @@
 import pandas as pd
-import time
 
 def menu():
     print("-- BARCODE FORMATTER --")
@@ -9,24 +8,22 @@ def menu():
     return excel_path
 
 def read_barcodes(file_path):
-    sheets = pd.read_excel(file_path, sheet_name=None)
+    sheets = pd.read_excel(file_path, sheet_name=None, header=None)
     
     for sheet_name, df in sheets.items():
         print(f"Please enter event code for sheet name {sheet_name}.")
         event_code = input().strip().upper()
         
-        text_file = ""
-        text_file_row_count = 0
+        lines = []
         for row in df.itertuples(index=False):
-            text_file += f"\n{row[0]}/{event_code}/////"
-            text_file_row_count += 1
-            
-        text_file_name = sheet_name + "-formatted.txt"
+            lines.append(f"{row[0]}/{event_code}/////")
+        file_content = "\n".join(lines)
+        filename = sheet_name + "-formatted.txt"
         
         try:
-            with open(text_file_name, "w") as file:
-                file.write(text_file)
-            print(f"Succesfully wrote file for {sheet_name} - {text_file_row_count} barcodes.")
+            with open(filename, "w") as file:
+                file.write(file_content)
+            print(f"Succesfully wrote file for {sheet_name} - {len(lines)} barcodes.")
         except IOError as e:
             print(f"Error writing to file {e}")
             
